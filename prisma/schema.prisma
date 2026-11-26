@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/* ───────────────────────────── painel ───────────────────────────── */
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  sessions     AdminSession[]
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Janela fixa de rate limit, compartilhada entre instâncias serverless.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+/// Configurações gerais (linha única, id = 1).
+model Settings {
+  id                  Int    @id @default(1)
+  whatsapp            String @default("5511981153590")
+  contactEmail        String @default("")
+  /// Duração da consulta online, em minutos.
+  meetingMinutes      Int    @default(30)
+  /// Antecedência mínima para agendar, em horas.
+  minNoticeHours      Int    @default(12)
+  /// Até quantos dias à frente a agenda fica aberta.
+  maxDaysAhead        Int    @default(21)
+  /// Páginas já incluídas no preço base do orçamento.
+  includedPages       Int    @default(3)
+  extraPagePriceCents Int    @default(25000)
+  extraPageDays       Int    @default(1)
+  /// Largura da faixa de estimativa (ex.: 15 → de -0% a +15%).
+  rangeSpreadPercent  Int    @default(20)
+}
+
+/* ───────────────────────────── vitrine ───────────────────────────── */
+
+model Package {
+  id             String   @id @default(cuid())
+  name           String
+  tagline        String   @default("")
+  fromPriceCents Int
+  deliveryDays   Int      @default(14)
+  features       String[]
+  highlighted    Boolean  @default(false)
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+/* ───────────────────────────── orçamento ───────────────────────────── */
+
+enum QuoteOptionKind {
+  /// Tipo de site: o cliente escolhe um. Define preço e prazo base.
+  BASE
+  /// Funcionalidade extra: o cliente escolhe várias. Soma preço e prazo.
+  ADDON
+  /// Prazo de entrega: o cliente escolhe um. Ajusta o total em % e o prazo em %.
+  URGENCY
+}
+
+model QuoteOption {
+  id          String          @id @default(cuid())
+  kind        QuoteOptionKind
+  label       String
+  description String          @default("")
+  /// Nome de um ícone do lucide (ex.: "globe").
+  icon        String          @default("sparkles")
+  priceCents  Int             @default(0)
+  days        Int             @default(0)
+  /// URGENCY: ajuste no preço (ex.: 30 = +30%, -10 = -10%).
+  pricePercent Int            @default(0)
+  /// URGENCY: prazo final em % do normal (ex.: 60 = 40% mais rápido).
+  daysPercent Int             @default(100)
+  active      Boolean         @default(true)
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+}
+
+enum QuoteStatus {
+  NEW
+  CONTACTED
+  WON
+  LOST
+}
+
+model Quote {
+  id         String      @id @default(cuid())
+  tokenHash  String      @unique
+  name       String
+  email      String
+  whatsapp   String      @default("")
+  notes      String      @default("")
+  /// Cópia das opções escolhidas no momento do orçamento (preços podem mudar depois).
+  snapshot   Json
+  minCents   Int
+  maxCents   Int
+  days       Int
+  status     QuoteStatus @default(NEW)
+  adminNotes String      @default("")
+  createdAt  DateTime    @default(now())
+  bookings   Booking[]
+
+  @@index([createdAt])
+}
+
+/* ───────────────────────────── agenda ───────────────────────────── */
+
+/// Janela de atendimento semanal (horário de Brasília).
+model AvailabilityRule {
+  id          String @id @default(cuid())
+  /// 0 = domingo … 6 = sábado
+  weekday     Int
+  /// Minutos desde 00:00 (ex.: 540 = 09:00)
+  startMinute Int
+  endMinute   Int
+}
+
+/// Dia sem atendimento (feriado, folga).
+model BlockedDate {
+  id     String @id @default(cuid())
+  /// "AAAA-MM-DD" no horário de Brasília
+  date   String @unique
+  reason String @default("")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  DONE
+  CANCELLED
+  NO_SHOW
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  tokenHash   String        @unique
+  startsAt    DateTime
+  endsAt      DateTime
+  name        String
+  email       String
+  whatsapp    String
+  company     String        @default("")
+  projectType String        @default("")
+  message     String        @default("")
+  status      BookingStatus @default(PENDING)
+  meetingUrl  String        @default("")
+  adminNotes  String        @default("")
+  quoteId     String?
+  quote       Quote?        @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([startsAt])
+  @@index([quoteId])
+}
