@@ -73,7 +73,7 @@ function OptionForm({ o, kind }: { o?: QuoteOption; kind: Kind }) {
           <Input id={`oo-${id}`} name="sortOrder" type="number" min={0} defaultValue={o?.sortOrder ?? 50} required className="h-10" />
         </Field>
         <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
-          <input type="checkbox" name="active" defaultChecked={o?.active ?? true} className="size-4 accent-purple" /> Ativa
+          <input type="checkbox" name="active" defaultChecked={o?.active ?? true} className="size-4 accent-white" /> Ativa
         </label>
       </div>
     </AdminForm>

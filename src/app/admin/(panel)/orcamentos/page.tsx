@@ -61,7 +61,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
                       {s.lines.map((l) => (
                         <span key={l.label} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">{l.label}</span>
                       ))}
-                      <span className="rounded-full border border-orange/30 px-2.5 py-0.5 text-xs text-orange">{s.urgency}</span>
+                      <span className="rounded-full border border-white/25 px-2.5 py-0.5 text-xs text-fg">{s.urgency}</span>
                     </div>
                     {q.notes && <p className="mt-3 rounded-xl bg-white/[0.03] p-3 text-sm whitespace-pre-wrap">{q.notes}</p>}
                     <div className="mt-4 flex flex-wrap gap-2">

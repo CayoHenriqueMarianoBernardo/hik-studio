@@ -82,7 +82,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                     {b.projectType && <p className="mt-4 text-sm"><span className="text-faint">Projeto:</span> {b.projectType}</p>}
                     {b.message && <p className="mt-2 rounded-xl bg-white/[0.03] p-3 text-sm whitespace-pre-wrap text-fg/90">{b.message}</p>}
                     {b.quote && (
-                      <p className="mt-3 rounded-xl border border-purple/25 bg-purple/[0.07] p-3 text-sm">
+                      <p className="mt-3 rounded-xl border border-white/15 bg-white/[0.04] p-3 text-sm">
                         <span className="text-faint">Orçamento:</span> {snapshot?.base}
                         {snapshot?.addons?.length ? ` + ${snapshot.addons.join(", ")}` : ""} ·{" "}
                         <span className="font-medium">{formatBRL(b.quote.minCents)} – {formatBRL(b.quote.maxCents)}</span>

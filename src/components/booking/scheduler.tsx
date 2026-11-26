@@ -76,11 +76,11 @@ export function Scheduler({
                     onClick={() => setDate(d.date)}
                     className={cn(
                       "flex w-[4.5rem] shrink-0 snap-start flex-col items-center rounded-2xl border py-3 transition-all",
-                      active ? "border-purple/50 bg-gradient-to-b from-purple/20 to-blue/10 text-fg" : "border-line text-muted hover:border-line-strong hover:text-fg",
+                      active ? "border-white bg-white text-black [&_span]:text-black" : "border-line text-muted hover:border-line-strong hover:text-fg",
                     )}
                   >
                     <span className="text-[11px] tracking-wide uppercase">{dayFmt(d.date, { weekday: "short" }).replace(".", "")}</span>
-                    <span className="mt-1 text-2xl font-semibold text-fg">{dayFmt(d.date, { day: "numeric" })}</span>
+                    <span className="mt-1 text-2xl font-semibold">{dayFmt(d.date, { day: "numeric" })}</span>
                     <span className="text-[11px]">{dayFmt(d.date, { month: "short" }).replace(".", "")}</span>
                   </button>
                 );
@@ -99,7 +99,7 @@ export function Scheduler({
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.02 }}
                       onClick={() => setSlot(s)}
-                      className="rounded-xl border border-line py-3 text-sm font-medium tabular-nums transition-all hover:border-purple/50 hover:bg-purple/10"
+                      className="rounded-xl border border-line py-3 text-sm font-medium tabular-nums transition-all hover:border-white hover:bg-white hover:text-black"
                     >
                       {formatTime(new Date(s))}
                     </motion.button>
@@ -129,7 +129,7 @@ export function Scheduler({
                 </li>
               </ul>
               {quoteLabel && (
-                <p className="mt-6 rounded-xl border border-purple/30 bg-purple/10 p-3 text-xs text-fg/90">
+                <p className="mt-6 rounded-xl border border-white/20 bg-white/[0.05] p-3 text-xs text-fg/90">
                   Seu orçamento vai junto: <span className="font-medium">{quoteLabel}</span>
                 </p>
               )}

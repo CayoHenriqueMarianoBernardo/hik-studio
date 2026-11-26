@@ -31,7 +31,7 @@ export function AdminNav() {
               active ? "bg-white/[0.07] text-fg" : "text-muted hover:bg-white/[0.04] hover:text-fg",
             )}
           >
-            <Icon className={cn("size-4", active && "text-purple")} />
+            <Icon className={cn("size-4", active && "text-fg")} />
             {label}
           </Link>
         );

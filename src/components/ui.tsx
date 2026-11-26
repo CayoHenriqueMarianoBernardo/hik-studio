@@ -10,7 +10,7 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-fg text-bg hover:bg-white hover:shadow-[0_0_40px_-6px_rgb(191_90_242/0.6)] active:scale-[0.98]",
+    "bg-fg text-bg hover:bg-white hover:shadow-[0_0_44px_-8px_rgb(255_255_255/0.55)] active:scale-[0.98]",
   glass: "glass text-fg hover:bg-glass-2 hover:border-line-strong active:scale-[0.98]",
   ghost: "text-muted hover:text-fg hover:bg-glass-2",
   danger: "bg-danger/15 text-danger hover:bg-danger/25",
@@ -49,7 +49,7 @@ export function ButtonLink({
 }
 
 const field =
-  "w-full rounded-xl border border-line bg-white/[0.03] px-4 text-fg placeholder:text-faint transition-colors outline-none focus:border-purple/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-purple/15 aria-invalid:border-danger/70";
+  "w-full rounded-xl border border-line bg-white/[0.03] px-4 text-fg placeholder:text-faint transition-colors outline-none focus:border-white/40 focus:bg-white/[0.05] focus:ring-4 focus:ring-white/10 aria-invalid:border-danger/70";
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...props },
@@ -121,11 +121,11 @@ export function Alert({ children, tone = "danger" }: { children: React.ReactNode
 
 const badgeTones = {
   neutral: "bg-white/[0.06] text-muted border-line",
-  blue: "bg-blue/12 text-blue border-blue/25",
+  blue: "bg-white/[0.08] text-fg border-white/20",
   green: "bg-green/12 text-green border-green/25",
   orange: "bg-orange/12 text-orange border-orange/25",
-  pink: "bg-pink/12 text-pink border-pink/25",
-  purple: "bg-purple/12 text-purple border-purple/25",
+  pink: "bg-danger/12 text-danger border-danger/25",
+  purple: "bg-white text-black border-white",
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: keyof typeof badgeTones; children: React.ReactNode }) {

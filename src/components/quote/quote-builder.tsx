@@ -19,7 +19,7 @@ function Step({ n, title, sub, children }: { n: number; title: string; sub: stri
   return (
     <section className="scroll-mt-28" aria-labelledby={`step-${n}`}>
       <div className="mb-5 flex items-baseline gap-4">
-        <span className="font-mono text-sm text-purple">0{n}</span>
+        <span className="font-mono text-sm text-faint">0{n}</span>
         <div>
           <h2 id={`step-${n}`} className="text-2xl font-semibold tracking-tight">
             {title}
@@ -54,14 +54,14 @@ function OptionCard({
       className={cn(
         "group relative flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-all duration-300 ease-out-expo",
         selected
-          ? "border-purple/50 bg-gradient-to-br from-purple/[0.14] to-blue/[0.06] shadow-[0_10px_40px_-14px_rgb(191_90_242/0.55)]"
+          ? "border-white/40 bg-white/[0.07] shadow-[0_14px_44px_-18px_rgb(255_255_255/0.35)]"
           : "border-line bg-white/[0.02] hover:border-line-strong hover:bg-white/[0.04]",
       )}
     >
       <span
         className={cn(
           "grid size-11 shrink-0 place-items-center rounded-xl transition-colors",
-          selected ? "bg-gradient-to-br from-blue via-purple to-pink text-white" : "bg-white/[0.05] text-muted group-hover:text-fg",
+          selected ? "bg-metal text-black" : "bg-white/[0.05] text-muted group-hover:text-fg",
         )}
       >
         <OptionIcon name={option.icon} className="size-5" />
@@ -76,7 +76,7 @@ function OptionCard({
         className={cn(
           "grid size-5 shrink-0 place-items-center border transition-all",
           multi ? "rounded-md" : "rounded-full",
-          selected ? "border-transparent bg-purple text-white" : "border-line-strong",
+          selected ? "border-transparent bg-white text-black" : "border-line-strong",
         )}
       >
         {selected && <Check className="size-3" strokeWidth={3} />}
@@ -157,7 +157,7 @@ export function QuoteBuilder({ options, pricing, stamp }: { options: PricedOptio
               value={Math.min(pages, 15)}
               onChange={(e) => setPages(Number(e.target.value))}
               aria-label="Número de páginas"
-              className="mt-5 w-full accent-purple"
+              className="mt-5 w-full accent-white"
             />
             <p className="mt-2 text-xs text-faint">Ex.: início, sobre, serviços, contato, blog…</p>
           </div>
@@ -181,16 +181,16 @@ export function QuoteBuilder({ options, pricing, stamp }: { options: PricedOptio
       {/* resumo */}
       <aside className="lg:sticky lg:top-24 lg:self-start" aria-live="polite">
         <div className="ring-gradient relative overflow-hidden rounded-3xl bg-bg-2/90 p-6 backdrop-blur-xl">
-          <div className="absolute -top-20 -right-16 size-56 rounded-full bg-purple/25 blur-3xl" />
+          <div className="absolute -top-20 -right-16 size-56 rounded-full bg-white/[0.08] blur-3xl" />
           <div className="relative">
             <div className="flex items-center justify-between">
               <p className="eyebrow flex items-center gap-1.5">
-                <Sparkles className="size-3.5 text-purple" /> Seu orçamento
+                <Sparkles className="size-3.5" /> Seu orçamento
               </p>
               <span className="font-mono text-xs text-faint">{Math.round(progress * 100)}%</span>
             </div>
             <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[0.06]">
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-blue via-purple to-pink" animate={{ width: `${progress * 100}%` }} transition={{ duration: 0.6, ease }} />
+              <motion.div className="h-full rounded-full bg-metal" animate={{ width: `${progress * 100}%` }} transition={{ duration: 0.6, ease }} />
             </div>
 
             {result.lines.length === 0 ? (
@@ -208,7 +208,7 @@ export function QuoteBuilder({ options, pricing, stamp }: { options: PricedOptio
                     <AnimatedNumber value={result.maxCents} format={brl} />
                   </p>
                   <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
-                    <Clock className="size-4 text-teal" /> Pronto em <span className="text-fg">{describeDays(result.days)}</span>
+                    <Clock className="size-4" /> Pronto em <span className="text-fg">{describeDays(result.days)}</span>
                   </p>
                 </div>
                 <ul className="mt-6 space-y-2 border-t border-line pt-5 text-sm">
@@ -230,7 +230,7 @@ export function QuoteBuilder({ options, pricing, stamp }: { options: PricedOptio
                     {result.urgency && result.urgency.percent !== 0 && (
                       <motion.li key="urg" layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex justify-between gap-3">
                         <span className="text-muted">Prazo: {result.urgency.label}</span>
-                        <span className={result.urgency.percent > 0 ? "text-orange" : "text-green"}>
+                        <span className={result.urgency.percent > 0 ? "text-fg" : "text-green"}>
                           {result.urgency.percent > 0 ? "+" : ""}
                           {result.urgency.percent}%
                         </span>

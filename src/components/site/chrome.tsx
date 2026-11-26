@@ -16,9 +16,9 @@ export const NAV = [
 export function Aurora({ className = "" }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_55%,transparent)] ${className}`}>
-      <div className="absolute -top-40 left-[8%] size-[38rem] animate-drift rounded-full bg-blue/25 blur-[120px]" />
-      <div className="absolute top-10 right-[-10%] size-[34rem] animate-drift rounded-full bg-purple/25 blur-[120px] [animation-delay:-7s]" />
-      <div className="absolute top-[22rem] left-[35%] size-[26rem] animate-drift rounded-full bg-pink/15 blur-[120px] [animation-delay:-14s]" />
+      <div className="absolute -top-56 left-1/2 h-[34rem] w-[60rem] -translate-x-1/2 rounded-full bg-white/[0.09] blur-[120px]" />
+      <div className="absolute top-10 right-[-12%] size-[30rem] animate-drift rounded-full bg-white/[0.04] blur-[120px] [animation-delay:-8s]" />
+      <div className="absolute top-[18rem] left-[-10%] size-[26rem] animate-drift rounded-full bg-white/[0.035] blur-[120px] [animation-delay:-16s]" />
       <div className="grid-bg absolute inset-0" />
     </div>
   );
@@ -27,8 +27,8 @@ export function Aurora({ className = "" }: { className?: string }) {
 export function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-2.5" aria-label="H.I.K, página inicial">
-      <span className="relative grid size-8 place-items-center overflow-hidden rounded-[10px] bg-gradient-to-br from-blue via-purple to-pink font-mono text-[11px] font-bold text-white shadow-[0_6px_24px_-6px_rgb(191_90_242/0.7)]">
-        <span className="absolute inset-x-0 top-0 h-1/2 bg-white/15" />
+      <span className="relative grid size-8 place-items-center overflow-hidden rounded-[10px] bg-metal font-mono text-[11px] font-bold text-black shadow-[0_6px_24px_-8px_rgb(255_255_255/0.5)]">
+        <span className="absolute inset-x-0 top-0 h-1/2 bg-white/30" />
         &lt;/&gt;
       </span>
       <span className="font-mono text-sm font-semibold tracking-[0.2em] text-fg">H.I.K</span>

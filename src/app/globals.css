@@ -1,38 +1,43 @@
 @import "tailwindcss";
 
+/*
+ * H.I.K · monocromático no espírito das páginas Pro da Apple:
+ * preto profundo, branco, grafite e prata. A cor só aparece para estado (verde, laranja, vermelho).
+ */
 @theme {
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --color-bg: #050508;
-  --color-bg-2: #0b0b11;
+  --color-bg: #000000;
+  --color-bg-2: #0a0a0b;
+  --color-bg-3: #141416;
   --color-fg: #f5f5f7;
-  --color-muted: #a1a1aa;
-  --color-faint: #6b6b76;
+  --color-muted: #a1a1a6;
+  --color-faint: #6e6e73;
   --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.14);
+  --color-line-strong: rgb(255 255 255 / 0.16);
   --color-glass: rgb(255 255 255 / 0.035);
-  --color-glass-2: rgb(255 255 255 / 0.06);
+  --color-glass-2: rgb(255 255 255 / 0.07);
+  /* prata: o único "acento" do site */
+  --color-silver: #d2d2d7;
+  --color-graphite: #48484a;
 
-  --color-blue: #0a84ff;
-  --color-purple: #bf5af2;
-  --color-pink: #ff375f;
-  --color-teal: #64d2ff;
+  /* estado (painel, confirmações) */
   --color-green: #30d158;
   --color-orange: #ff9f0a;
   --color-danger: #ff453a;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --animate-drift: drift 22s ease-in-out infinite alternate;
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-shine: shine 6s linear infinite;
+  --animate-drift: drift 24s ease-in-out infinite alternate;
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-shine: shine 5s linear infinite;
 
   @keyframes drift {
     0% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(6%, -4%, 0) scale(1.08); }
-    100% { transform: translate3d(-4%, 5%, 0) scale(0.96); }
+    50% { transform: translate3d(5%, -3%, 0) scale(1.06); }
+    100% { transform: translate3d(-4%, 4%, 0) scale(0.97); }
   }
   @keyframes marquee {
     to { transform: translateX(-50%); }
@@ -40,8 +45,11 @@
   @keyframes rise {
     from { opacity: 0; transform: translateY(18px); }
   }
+  @keyframes word {
+    from { opacity: 0; transform: translateY(0.45em); filter: blur(8px); }
+  }
   @keyframes shine {
-    to { background-position: 200% center; }
+    to { background-position: -200% center; }
   }
 }
 
@@ -49,7 +57,6 @@
   html {
     color-scheme: dark;
     background: var(--color-bg);
-    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
   body {
@@ -62,16 +69,15 @@
     overflow-x: clip;
   }
   ::selection {
-    background: rgb(191 90 242 / 0.4);
-    color: #fff;
+    background: rgb(255 255 255 / 0.85);
+    color: #000;
   }
   :focus-visible {
-    outline: 2px solid var(--color-blue);
+    outline: 2px solid var(--color-fg);
     outline-offset: 3px;
     border-radius: 6px;
   }
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -81,15 +87,22 @@
 }
 
 @layer components {
-  /* gradiente de marca, igual ao perfil do GitHub */
+  /* prata metálica com um brilho que passa devagar */
   .text-gradient {
-    background: linear-gradient(100deg, var(--color-blue), var(--color-purple) 55%, var(--color-pink));
+    background: linear-gradient(100deg, #8e8e93 0%, #f5f5f7 22%, #ffffff 30%, #a1a1a6 48%, #e5e5ea 70%, #8e8e93 100%);
+    background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    animation: var(--animate-shine);
+    /* o recorte do gradiente corta o "?" inclinado e o "p" que desce; a folga devolve as pontas */
+    padding: 0 0.12em 0.14em 0.02em;
+    margin: 0 -0.12em -0.14em -0.02em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   .text-shine {
-    background: linear-gradient(100deg, #f5f5f7 30%, #fff 45%, #a1a1aa 55%, #f5f5f7 70%);
+    background: linear-gradient(100deg, #f5f5f7 30%, #fff 45%, #a1a1a6 55%, #f5f5f7 70%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -97,19 +110,24 @@
     animation: var(--animate-shine);
   }
 
-  /* vidro: fundo translúcido + borda com reflexo no topo */
+  /* superfície metálica (logo, ícone selecionado, barras) — texto em preto por cima */
+  .bg-metal {
+    background: linear-gradient(145deg, #ffffff 0%, #d2d2d7 45%, #8e8e93 100%);
+  }
+
+  /* vidro: fundo translúcido + reflexo no topo */
   .glass {
     position: relative;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015));
     border: 1px solid var(--color-line);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 20px 60px -20px rgb(0 0 0 / 0.6);
+      0 24px 60px -24px rgb(0 0 0 / 0.8);
     backdrop-filter: blur(20px) saturate(140%);
     -webkit-backdrop-filter: blur(20px) saturate(140%);
   }
 
-  /* borda em gradiente animável (cards em destaque) */
+  /* borda prata em gradiente (cards em destaque) */
   .ring-gradient {
     position: relative;
     isolation: isolate;
@@ -120,7 +138,7 @@
     inset: 0;
     padding: 1px;
     border-radius: inherit;
-    background: linear-gradient(140deg, var(--color-blue), var(--color-purple), var(--color-pink));
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08) 40%, rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.45));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -128,11 +146,37 @@
     z-index: -1;
   }
 
+  /* luz que segue o mouse (variáveis --x/--y definidas pelo componente Spotlight) */
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--spot, 0);
+    transition: opacity 0.4s ease;
+    background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / 0.09), transparent 45%);
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--spot, 0);
+    transition: opacity 0.4s ease;
+    background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / 0.55), transparent 60%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
   .grid-bg {
     background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-    background-size: 64px 64px;
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 72px 72px;
     mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
   }
 
@@ -142,8 +186,16 @@
     inset: 0;
     pointer-events: none;
     z-index: 60;
-    opacity: 0.035;
+    opacity: 0.04;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-muted);
   }
 
   /* entrada do hero: CSS puro, roda antes do JavaScript e respeita reduzir movimento */
@@ -151,13 +203,26 @@
     animation: rise 0.9s var(--ease-out-expo) both;
     animation-delay: var(--d, 0s);
   }
+  .word {
+    display: inline-block;
+    animation: word 1s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0s);
+  }
 
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-muted);
+  /* brilho que atravessa o botão principal no hover */
+  .btn-shine {
+    overflow: hidden;
+  }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%) skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+    transition: transform 0.8s var(--ease-out-expo);
+  }
+  .btn-shine:hover::after {
+    transform: translateX(120%) skewX(-20deg);
   }
 
   .container-x {

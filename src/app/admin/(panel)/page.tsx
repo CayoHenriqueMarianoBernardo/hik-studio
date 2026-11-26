@@ -25,9 +25,9 @@ export default async function DashboardPage() {
   ]);
 
   const stats = [
-    { label: "Conversas nos próximos 7 dias", value: String(weekCount), icon: CalendarClock, color: "text-blue" },
-    { label: "Orçamentos novos", value: String(newQuotes), icon: FileText, color: "text-purple" },
-    { label: "Potencial em orçamentos (30 dias)", value: formatBRL(quotes30._sum.minCents ?? 0), icon: TrendingUp, color: "text-teal", hint: `${quotes30._count} orçamentos` },
+    { label: "Conversas nos próximos 7 dias", value: String(weekCount), icon: CalendarClock, color: "text-fg" },
+    { label: "Orçamentos novos", value: String(newQuotes), icon: FileText, color: "text-fg" },
+    { label: "Potencial em orçamentos (30 dias)", value: formatBRL(quotes30._sum.minCents ?? 0), icon: TrendingUp, color: "text-fg", hint: `${quotes30._count} orçamentos` },
     { label: "Projetos fechados", value: formatBRL(won._sum.minCents ?? 0), icon: Trophy, color: "text-green", hint: `${won._count} projetos` },
   ];
 

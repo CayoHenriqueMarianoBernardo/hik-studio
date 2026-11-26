@@ -1,4 +1,5 @@
-import { Faq, FinalCta, Hero, Marquee, Packages, Process, Projects, QuoteTeaser, Services } from "@/components/site/home";
+import { Faq, FinalCta, Hero, Packages, Process, Projects, QuoteTeaser, Services, Statement } from "@/components/site/home";
+import { BuildFilm, HorizontalShowcase, VelocityMarquee } from "@/components/site/showcase";
 import { getActivePackages } from "@/server/services/catalog";
 
 export const revalidate = 300;
@@ -8,8 +9,11 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <Marquee />
+      <VelocityMarquee />
+      <Statement />
+      <BuildFilm />
       <Services />
+      <HorizontalShowcase />
       <QuoteTeaser />
       <Packages packages={packages} />
       <Projects />

@@ -27,7 +27,7 @@ export default async function QuoteResultPage({ params }: { params: Promise<{ to
       <Aurora className="opacity-60" />
       <div className="container-x relative max-w-3xl pt-32 pb-24 md:pt-40">
         <p className="eyebrow flex items-center gap-2">
-          <Sparkles className="size-3.5 text-purple" /> Orçamento gerado em {formatDateTime(quote.createdAt)}
+          <Sparkles className="size-3.5 text-fg" /> Orçamento gerado em {formatDateTime(quote.createdAt)}
         </p>
         <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-balance md:text-5xl">
           {firstName}, aqui está o <span className="font-serif font-normal italic text-gradient">seu orçamento.</span>
@@ -46,7 +46,7 @@ export default async function QuoteResultPage({ params }: { params: Promise<{ to
             <div className="sm:text-right">
               <p className="text-sm text-muted">Prazo estimado</p>
               <p className="mt-1 flex items-center gap-2 text-2xl font-semibold sm:justify-end">
-                <Clock className="size-5 text-teal" /> {describeDays(quote.days)}
+                <Clock className="size-5 text-fg" /> {describeDays(quote.days)}
               </p>
             </div>
           </div>

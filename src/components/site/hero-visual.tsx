@@ -1,69 +1,110 @@
 "use client";
 
-import { CalendarCheck, Check, Lock, Sparkles } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { CalendarCheck, Check, Clock, Lock, Rocket, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
+import { motion } from "motion/react";
+import { useEffect, useState } from "react";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-/** Composição do hero: navegador com um site + cartões flutuantes (agendamento, orçamento, segurança). */
+const ITEMS = [
+  { icon: Rocket, label: "Site institucional", price: 2200 },
+  { icon: SlidersHorizontal, label: "Painel administrativo", price: 900 },
+  { icon: CalendarCheck, label: "Agendamento online", price: 700 },
+];
+
+const brl = (n: number) => `R$ ${n.toLocaleString("pt-BR")}`;
+
+/**
+ * Janela grande que mostra o configurador de orçamento "se montando sozinho":
+ * os itens vão sendo marcados e o total sobe. Envolvida por ScrollTilt na home.
+ */
 export function HeroVisual() {
-  const reduce = useReducedMotion();
-  const float = (d: number, amp = 8) =>
-    reduce ? {} : { animate: { y: [0, -amp, 0] }, transition: { duration: 6, repeat: Infinity, ease: "easeInOut" as const, delay: d } };
+  const [on, setOn] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const t = setTimeout(() => setOn(ITEMS.length), 0);
+      return () => clearTimeout(t);
+    }
+    let i = 0;
+    const id = setInterval(() => {
+      i = (i + 1) % (ITEMS.length + 2);
+      setOn(Math.min(i, ITEMS.length));
+    }, 1400);
+    return () => clearInterval(id);
+  }, []);
+  const total = ITEMS.slice(0, on).reduce((s, x) => s + x.price, 0);
 
   return (
-    <div className="relative mx-auto aspect-[5/4] w-full max-w-[34rem] [perspective:1400px]">
-      {/* navegador */}
-      <motion.div
-        initial={{ opacity: 0, rotateX: 14, rotateY: -10, y: 40 }}
-        animate={{ opacity: 1, rotateX: 6, rotateY: -8, y: 0 }}
-        transition={{ duration: 1.2, ease, delay: 0.2 }}
-        className="glass absolute inset-x-[4%] top-[6%] bottom-[10%] overflow-hidden rounded-[22px] bg-bg-2/70 [transform-style:preserve-3d]"
-      >
-        <div className="flex h-9 items-center gap-1.5 border-b border-line px-4">
-          <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-          <span className="size-2.5 rounded-full bg-[#febc2e]" />
-          <span className="size-2.5 rounded-full bg-[#28c840]" />
-          <span className="mx-auto flex h-5 w-1/2 items-center justify-center gap-1 rounded-md bg-white/[0.05] font-mono text-[10px] text-faint">
-            <Lock className="size-2.5" /> seunegocio.com.br
+    <div className="relative mx-auto w-full max-w-5xl">
+      {/* brilho atrás da janela */}
+      <div aria-hidden className="absolute inset-x-[10%] -top-10 h-2/3 rounded-full bg-white/[0.07] blur-[90px]" />
+
+      <div className="glass relative overflow-hidden rounded-[28px] bg-bg-2/80">
+        <div className="flex h-11 items-center gap-2 border-b border-line px-5">
+          <span className="size-3 rounded-full bg-white/20" />
+          <span className="size-3 rounded-full bg-white/12" />
+          <span className="size-3 rounded-full bg-white/8" />
+          <span className="mx-auto flex h-6 w-[min(60%,22rem)] items-center justify-center gap-1.5 rounded-lg bg-white/[0.05] font-mono text-[11px] text-faint">
+            <Lock className="size-3" /> hik.dev/orcamento
           </span>
         </div>
-        <div className="relative p-5">
-          <div className="absolute -top-10 right-0 size-48 rounded-full bg-purple/30 blur-3xl" />
-          <div className="h-2 w-16 rounded-full bg-white/15" />
-          <div className="mt-4 h-5 w-4/5 rounded-md bg-gradient-to-r from-white/80 to-white/40" />
-          <div className="mt-2 h-5 w-3/5 rounded-md bg-gradient-to-r from-blue via-purple to-pink opacity-90" />
-          <div className="mt-4 space-y-1.5">
-            <div className="h-1.5 w-11/12 rounded-full bg-white/10" />
-            <div className="h-1.5 w-9/12 rounded-full bg-white/10" />
+
+        <div className="grid gap-6 p-5 md:grid-cols-[1.25fr_1fr] md:p-8">
+          <div>
+            <p className="eyebrow !text-[10px]">Monte o seu site</p>
+            <div className="mt-4 space-y-2.5">
+              {ITEMS.map((it, i) => {
+                const active = i < on;
+                const Icon = it.icon;
+                return (
+                  <div
+                    key={it.label}
+                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3.5 transition-all duration-500 ${active ? "border-white/30 bg-white/[0.07]" : "border-line bg-white/[0.015]"}`}
+                  >
+                    <span className={`grid size-9 place-items-center rounded-xl transition-colors duration-500 ${active ? "bg-metal text-black" : "bg-white/[0.05] text-muted"}`}>
+                      <Icon className="size-4" />
+                    </span>
+                    <span className="flex-1 text-sm font-medium">{it.label}</span>
+                    <span className="hidden font-mono text-xs text-faint sm:block">+ {brl(it.price)}</span>
+                    <span className={`grid size-5 place-items-center rounded-md border transition-all duration-500 ${active ? "border-transparent bg-white text-black" : "border-line-strong"}`}>
+                      {active && <Check className="size-3" strokeWidth={3} />}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div className="mt-5 flex gap-2">
-            <div className="h-7 w-24 rounded-full bg-white/90" />
-            <div className="h-7 w-20 rounded-full border border-line-strong" />
-          </div>
-          <div className="mt-6 grid grid-cols-3 gap-2.5">
-            {["from-blue/40", "from-purple/40", "from-pink/40"].map((c, i) => (
-              <motion.div
-                key={c}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.9 + i * 0.12, duration: 0.7, ease }}
-                className={`aspect-[4/3] rounded-xl border border-line bg-gradient-to-br ${c} to-transparent`}
-              />
-            ))}
+
+          <div className="ring-gradient relative flex flex-col justify-between rounded-2xl bg-white/[0.03] p-5">
+            <div>
+              <p className="eyebrow flex items-center gap-1.5 !text-[10px]">
+                <Sparkles className="size-3" /> Seu orçamento
+              </p>
+              <p className="mt-4 text-sm text-muted">Investimento estimado</p>
+              <motion.p key={total} initial={{ opacity: 0.4, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} className="mt-1 text-3xl font-semibold tracking-[-0.03em] tabular-nums md:text-4xl">
+                {total ? brl(total) : "R$ —"}
+              </motion.p>
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
+                <Clock className="size-3.5" /> {on === 0 ? "Escolha as opções" : `Pronto em ${on + 1} semanas`}
+              </p>
+            </div>
+            <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+              <motion.div className="h-full rounded-full bg-metal" animate={{ width: `${(on / ITEMS.length) * 100}%` }} transition={{ duration: 0.7, ease }} />
+            </div>
+            <div className="mt-5 flex h-10 items-center justify-center rounded-full bg-white text-sm font-medium text-black">Salvar orçamento</div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* agendamento confirmado */}
+      {/* cartões flutuantes */}
       <motion.div
-        initial={{ opacity: 0, x: -30, scale: 0.9 }}
-        animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ delay: 1.1, duration: 0.9, ease }}
-        className="absolute bottom-[2%] left-0 sm:-left-[6%]"
+        initial={{ opacity: 0, x: -24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 1.2, duration: 0.9, ease }}
+        className="absolute -bottom-6 left-2 hidden sm:block md:-left-8"
       >
-        <motion.div {...float(0)} className="glass flex items-center gap-3 rounded-2xl bg-bg/70 py-3 pr-5 pl-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-green/15 text-green">
+        <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} className="glass flex items-center gap-3 rounded-2xl bg-bg/80 py-3 pr-5 pl-3">
+          <span className="grid size-10 place-items-center rounded-xl bg-white/10">
             <CalendarCheck className="size-5" />
           </span>
           <span>
@@ -72,43 +113,17 @@ export function HeroVisual() {
           </span>
         </motion.div>
       </motion.div>
-
-      {/* orçamento */}
       <motion.div
-        initial={{ opacity: 0, x: 30, scale: 0.9 }}
-        animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ delay: 1.35, duration: 0.9, ease }}
-        className="absolute top-[30%] right-0 sm:-right-[8%]"
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 1.45, duration: 0.9, ease }}
+        className="absolute -top-5 right-2 hidden sm:block md:-right-8"
       >
-        <motion.div {...float(1.5, 10)} className="glass ring-gradient w-52 rounded-2xl bg-bg/70 p-4">
-          <span className="eyebrow flex items-center gap-1.5 !text-[10px]">
-            <Sparkles className="size-3 text-purple" /> Seu orçamento
+        <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="glass flex items-center gap-2 rounded-full bg-bg/80 py-1.5 pr-4 pl-1.5 text-xs">
+          <span className="grid size-6 place-items-center rounded-full bg-white text-black">
+            <ShieldCheck className="size-3.5" />
           </span>
-          <span className="mt-2 block text-xl font-semibold tracking-tight">R$ 2.800 – 3.350</span>
-          <span className="mt-1 block text-xs text-muted">Pronto em 2 a 3 semanas</span>
-          <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-            <motion.span
-              initial={{ width: "0%" }}
-              animate={{ width: "72%" }}
-              transition={{ delay: 1.8, duration: 1.4, ease }}
-              className="block h-full rounded-full bg-gradient-to-r from-blue via-purple to-pink"
-            />
-          </span>
-        </motion.div>
-      </motion.div>
-
-      {/* segurança */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.6, duration: 0.9, ease }}
-        className="absolute right-[2%] bottom-[-4%] sm:right-0"
-      >
-        <motion.div {...float(3, 6)} className="glass flex items-center gap-2 rounded-full bg-bg/70 py-1.5 pr-3.5 pl-1.5 text-xs">
-          <span className="grid size-6 place-items-center rounded-full bg-blue/20 text-blue">
-            <Check className="size-3.5" />
-          </span>
-          HTTPS · senhas com hash · LGPD
+          HTTPS · Argon2 · LGPD
         </motion.div>
       </motion.div>
     </div>

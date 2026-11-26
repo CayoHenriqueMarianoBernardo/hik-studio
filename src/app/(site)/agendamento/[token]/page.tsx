@@ -33,7 +33,7 @@ export default async function BookingPage({ params }: { params: Promise<{ token:
     <div className="relative overflow-hidden">
       <Aurora className="opacity-50" />
       <div className="container-x relative max-w-2xl pt-32 pb-24 text-center md:pt-40">
-        <div className={`mx-auto grid size-16 place-items-center rounded-full ${cancelled ? "bg-pink/15 text-pink" : "bg-green/15 text-green"}`}>
+        <div className={`mx-auto grid size-16 place-items-center rounded-full ${cancelled ? "bg-white/10 text-muted" : "bg-white text-black"}`}>
           {cancelled ? <XCircle className="size-8" /> : <CheckCircle2 className="size-8" />}
         </div>
         <h1 className="mt-6 text-4xl font-semibold tracking-[-0.04em] text-balance md:text-5xl">

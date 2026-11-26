@@ -36,10 +36,10 @@ function PackageForm({ p }: { p?: Package }) {
       </Field>
       <div className="flex flex-wrap gap-6 text-sm">
         <label className="flex items-center gap-2">
-          <input type="checkbox" name="highlighted" defaultChecked={p?.highlighted} className="size-4 accent-purple" /> Destacar como “mais escolhido”
+          <input type="checkbox" name="highlighted" defaultChecked={p?.highlighted} className="size-4 accent-white" /> Destacar como “mais escolhido”
         </label>
         <label className="flex items-center gap-2">
-          <input type="checkbox" name="active" defaultChecked={p?.active ?? true} className="size-4 accent-purple" /> Visível no site
+          <input type="checkbox" name="active" defaultChecked={p?.active ?? true} className="size-4 accent-white" /> Visível no site
         </label>
       </div>
     </AdminForm>
