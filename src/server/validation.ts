@@ -124,3 +124,11 @@ export const quoteUpdateSchema = z.object({
   status: z.enum(["NEW", "CONTACTED", "WON", "LOST"]),
   adminNotes: text(3000),
 });
+
+export const passwordChangeSchema = z
+  .object({
+    current: z.string().min(1, "Informe a senha atual").max(200),
+    next: z.string().min(8, "Use pelo menos 8 caracteres").max(200),
+    confirm: z.string().max(200),
+  })
+  .refine((v) => v.next === v.confirm, { path: ["confirm"], message: "As senhas não conferem" });

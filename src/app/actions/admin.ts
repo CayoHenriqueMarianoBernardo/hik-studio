@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { type ActionResult } from "@/server/errors";
-import { DUMMY_HASH, verifyPassword } from "@/server/auth/password";
+import { DUMMY_HASH, hashPassword, verifyPassword } from "@/server/auth/password";
 import { createSession, destroySession, requireAdmin } from "@/server/auth/session";
 import { rateLimit } from "@/server/security/rate-limit";
 import { humanCheckError } from "@/server/security/human";
@@ -15,6 +15,7 @@ import {
   blockedDateSchema,
   bookingUpdateSchema,
   loginSchema,
+  passwordChangeSchema,
   packageSchema,
   quoteOptionSchema,
   quoteUpdateSchema,
@@ -64,6 +65,27 @@ export async function loginAction(_prev: unknown, form: FormData): Promise<Resul
   await db.adminSession.deleteMany({ where: { userId: user.id, expiresAt: { lt: new Date() } } });
   await createSession(user.id);
   redirect("/admin");
+}
+
+export async function changePasswordAction(_prev: unknown, form: FormData): Promise<Result> {
+  const admin = await requireAdmin();
+  const parsed = passwordChangeSchema.safeParse(formToObject(form));
+  if (!parsed.success) return invalid(parsed.error);
+  if (!(await rateLimit(`password-change:${admin.id}`, 5, 900))) {
+    return { ok: false, error: "Muitas tentativas. Aguarde 15 minutos." };
+  }
+  const user = await db.adminUser.findUnique({ where: { id: admin.id } });
+  if (!user || !(await verifyPassword(user.passwordHash, parsed.data.current))) {
+    return { ok: false, error: "Senha atual incorreta.", fieldErrors: { current: ["Senha atual incorreta"] } };
+  }
+  const passwordHash = await hashPassword(parsed.data.next);
+  // troca a senha e derruba todas as sessões (inclusive em outros aparelhos); esta continua logada com uma nova
+  await db.$transaction([
+    db.adminUser.update({ where: { id: user.id }, data: { passwordHash } }),
+    db.adminSession.deleteMany({ where: { userId: user.id } }),
+  ]);
+  await createSession(user.id);
+  return { ok: true };
 }
 
 export async function logoutAction() {

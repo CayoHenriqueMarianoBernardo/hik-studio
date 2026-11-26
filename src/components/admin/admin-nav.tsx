@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarClock, CalendarDays, FileText, LayoutDashboard, Package, Tags } from "lucide-react";
+import { CalendarClock, CalendarDays, FileText, LayoutDashboard, Package, Tags, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/admin/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/admin/pacotes", label: "Pacotes", icon: Package },
   { href: "/admin/precos", label: "Preços", icon: Tags },
+  { href: "/admin/conta", label: "Minha conta", icon: UserRound },
 ];
 
 export function AdminNav() {
