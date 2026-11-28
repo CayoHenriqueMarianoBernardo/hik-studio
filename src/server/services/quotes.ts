@@ -1,7 +1,10 @@
 import "server-only";
+import { after } from "next/server";
 import { z } from "zod";
+import { formatBRL } from "@/lib/utils";
 import { computeQuote, type QuoteLine, type QuoteSelection } from "@/lib/quote";
 import { db } from "../db";
+import { notifyAdmins } from "../push";
 import { DomainError } from "../errors";
 import { randomToken, sha256 } from "../security/tokens";
 import { quoteContactSchema } from "../validation";
@@ -45,6 +48,14 @@ export async function createQuote(sel: QuoteSelection, contact: z.infer<typeof q
       days: result.days,
     },
   });
+  after(() =>
+    notifyAdmins({
+      title: "Novo orçamento 💰",
+      body: `${contact.name} · ${snapshot.base} · ${formatBRL(result.minCents)} – ${formatBRL(result.maxCents)}`,
+      url: "/admin/orcamentos",
+      tag: "quote",
+    }),
+  );
   return token;
 }
 

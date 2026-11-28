@@ -1,8 +1,11 @@
 import "server-only";
+import { after } from "next/server";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { buildSlots } from "@/lib/slots";
+import { formatLongDate, formatTime } from "@/lib/utils";
 import { db } from "../db";
+import { notifyAdmins } from "../push";
 import { DomainError } from "../errors";
 import { randomToken, sha256 } from "../security/tokens";
 import { bookingSchema } from "../validation";
@@ -77,6 +80,14 @@ export async function createBooking(input: z.infer<typeof bookingSchema>) {
     }
     throw e;
   }
+  after(() =>
+    notifyAdmins({
+      title: "Nova conversa agendada 📅",
+      body: `${input.name} · ${formatLongDate(startsAt)} às ${formatTime(startsAt)}`,
+      url: "/admin/agendamentos",
+      tag: "booking",
+    }),
+  );
   return token;
 }
 
@@ -96,4 +107,12 @@ export async function cancelBookingByToken(token: string) {
   }
   if (b.startsAt.getTime() < Date.now()) throw new DomainError("PAST", "Este horário já passou.");
   await db.booking.update({ where: { id: b.id }, data: { status: "CANCELLED" } });
+  after(() =>
+    notifyAdmins({
+      title: "Conversa cancelada",
+      body: `${b.name} cancelou ${formatLongDate(b.startsAt)} às ${formatTime(b.startsAt)}`,
+      url: "/admin/agendamentos?aba=cancelados",
+      tag: "booking-cancel",
+    }),
+  );
 }

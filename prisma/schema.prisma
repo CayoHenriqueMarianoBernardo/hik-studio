@@ -16,6 +16,7 @@ model AdminUser {
   passwordHash String
   createdAt    DateTime       @default(now())
   sessions     AdminSession[]
+  pushDevices  PushDevice[]
 }
 
 model AdminSession {
@@ -24,6 +25,21 @@ model AdminSession {
   userId    String
   user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Aparelho inscrito para receber notificações push do app do painel.
+model PushDevice {
+  id        String    @id @default(cuid())
+  endpoint  String    @unique
+  p256dh    String
+  auth      String
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Ex.: "iPhone", para listar os aparelhos na tela Minha conta.
+  label     String    @default("")
   createdAt DateTime  @default(now())
 
   @@index([userId])

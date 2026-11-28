@@ -47,6 +47,14 @@ const nextConfig: NextConfig = {
       // links com token: não indexar e não vazar o token por Referer
       { source: "/orcamento/:token", headers: privatePage },
       { source: "/agendamento/:path*", headers: privatePage },
+      // service worker do app: sempre a versão mais nova, nunca do cache
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
     ];
   },
 };

@@ -2,13 +2,28 @@ import { changePasswordAction } from "@/app/actions/admin";
 import { AdminForm } from "@/components/admin/admin-form";
 import { Card, CardTitle, PageHeader } from "@/components/admin/ui";
 import { Field, Input } from "@/components/ui";
+import { PushSettings } from "@/components/admin/push-settings";
 import { requireAdmin } from "@/server/auth/session";
+import { db } from "@/server/db";
+import { vapidPublicKey } from "@/server/push";
 
 export default async function AccountPage() {
   const admin = await requireAdmin();
+  const devices = await db.pushDevice.findMany({
+    where: { userId: admin.id },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, label: true, createdAt: true },
+  });
   return (
     <>
       <PageHeader title="Minha conta" sub={`Você entra no painel com ${admin.email}.`} />
+      <Card className="mb-6 max-w-xl">
+        <CardTitle sub="Receba um aviso no celular a cada orçamento, agendamento ou cancelamento.">App e notificações</CardTitle>
+        <PushSettings
+          publicKey={vapidPublicKey()}
+          devices={devices.map((d) => ({ ...d, createdAt: d.createdAt.toISOString() }))}
+        />
+      </Card>
       <Card className="max-w-xl">
         <CardTitle sub="Ao trocar a senha, outros aparelhos conectados são desconectados.">Trocar senha</CardTitle>
         <AdminForm action={changePasswordAction} submitLabel="Trocar senha" resetOnSuccess>
