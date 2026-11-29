@@ -30,11 +30,11 @@ export default async function AccountPage() {
           <Field label="Senha atual" name="pw-current">
             <Input id="pw-current" name="current" type="password" autoComplete="current-password" required />
           </Field>
-          <Field label="Nova senha" name="pw-next" hint="Pelo menos 8 caracteres. Quanto mais longa, melhor.">
-            <Input id="pw-next" name="next" type="password" autoComplete="new-password" minLength={8} required />
+          <Field label="Nova senha" name="pw-next" hint="Pelo menos 12 caracteres. Quanto mais longa, melhor.">
+            <Input id="pw-next" name="next" type="password" autoComplete="new-password" minLength={12} required />
           </Field>
           <Field label="Repita a nova senha" name="pw-confirm">
-            <Input id="pw-confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required />
+            <Input id="pw-confirm" name="confirm" type="password" autoComplete="new-password" minLength={12} required />
           </Field>
         </AdminForm>
       </Card>
